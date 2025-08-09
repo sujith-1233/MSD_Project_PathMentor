@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PathMentor — Your personalized learning path</title>
+  <style>
+    /* ====== RESET ====== */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:Inter,ui-sans-serif,system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#f6fbff 0%,#f2f7fb 100%); color:#0f172a}
+
+    /* ====== LAYOUT ====== */
+    .app{display:grid;grid-template-columns:280px 1fr;gap:24px;min-height:100vh;padding:28px}
+    .sidebar{background:linear-gradient(180deg,#0ea5a4 0%,#0284c7 100%);border-radius:14px;padding:20px;color:white;box-shadow:0 8px 30px rgba(2,6,23,0.12)}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .logo{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .brand h1{font-size:18px;line-height:1}
+    .brand p{font-size:12px;opacity:0.95}
+
+    .nav{margin-top:18px}
+    .nav a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;color:rgba(255,255,255,0.95);text-decoration:none;font-weight:600;margin-bottom:6px}
+    .nav a.active, .nav a:hover{background:rgba(255,255,255,0.08)}
+    .roles{display:flex;gap:8px;margin-top:14px}
+    .role{flex:1;padding:8px;border-radius:8px;background:rgba(255,255,255,0.06);text-align:center;font-weight:700;font-size:13px}
+
+    .main{display:flex;flex-direction:column;gap:20px}
+    .topbar{display:flex;justify-content:space-between;align-items:center}
+    .search{flex:1;margin-left:20px;margin-right:16px}
+    .search input{width:100%;padding:12px;border-radius:12px;border:1px solid #e6eef8;background:white}
+    .profile-mini{display:flex;align-items:center;gap:12px}
+    .avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#f97316,#fb7185);display:flex;align-items:center;justify-content:center;color:white;font-weight:800}
+
+    /* ====== GRID */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{background:white;border-radius:14px;padding:16px;box-shadow:0 6px 20px rgba(15,23,42,0.06);min-height:110px}
+
+    /* PROFILE & PATH */
+    .profile{display:flex;gap:16px;align-items:center}
+    .progress-ring{width:110px;height:110px;border-radius:999px;background:linear-gradient(135deg,#60a5fa,#7c3aed);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .path-info{flex:1}
+    .path-info h2{font-size:18px;margin-bottom:6px}
+    .progress-bar{background:#eef2ff;border-radius:10px;height:12px;overflow:hidden}
+    .progress-bar > i{display:block;height:100%;width:64%;background:linear-gradient(90deg,#7c3aed,#60a5fa)}
+    .streaks{display:flex;gap:8px;margin-top:8px}
+    .streak{padding:6px 10px;border-radius:8px;background:#f8fafc;font-weight:700;font-size:13px}
+
+    /* DAILY SUGGESTIONS */
+    .suggestions .goal{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;background:linear-gradient(90deg,#f1f5f9,#fff);margin-bottom:8px}
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tag{background:#eef2ff;padding:6px 9px;border-radius:999px;font-weight:600;font-size:13px}
+
+    /* CHAT / MESSAGES */
+    .chat{display:flex;flex-direction:column;height:340px}
+    .messages{flex:1;overflow:auto;padding-right:8px;margin-bottom:10px}
+    .msg{max-width:80%;padding:10px;border-radius:12px;margin-bottom:10px;font-size:14px}
+    .msg.ai{background:#eef2ff;margin-left:auto}
+    .msg.user{background:#eef6ef}
+    .input-area{display:flex;gap:8px}
+    .input-area input{flex:1;padding:10px;border-radius:10px;border:1px solid #e6eef8}
+    .btn{padding:10px 12px;border-radius:10px;background:#0ea5a4;color:white;font-weight:700;border:none}
+
+    /* LEADERBOARD */
+    .leaderboard ol{list-style:none;padding-left:0}
+    .leaderboard li{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;margin-bottom:8px;background:#fff}
+    .avatar-sm{width:36px;height:36px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+
+    /* TOPIC TRACKER */
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .day{padding:10px;border-radius:8px;background:#fff;text-align:center;font-weight:700}
+    .day.completed{background:linear-gradient(90deg,#bbf7d0,#86efac)}
+
+    /* DOUBT MODULE */
+    .doubt-form textarea{width:100%;min-height:86px;padding:12px;border-radius:10px;border:1px solid #e6eef8}
+    .doubt-meta{display:flex;gap:8px;margin-top:8px}
+    .chip{background:#f1f5f9;padding:6px 10px;border-radius:999px;font-weight:700}
+
+    /* MATERIAL CARDS */
+    .materials{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .material{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:#fff}
+    .mat-thumb{width:64px;height:48px;border-radius:8px;background:#eef2ff;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+    /* REPORTS & RESUME */
+    .report{display:flex;justify-content:space-between;align-items:center}
+    .download{padding:10px 12px;border-radius:10px;background:#7c3aed;color:white;font-weight:800}
+
+    /* TEACHER PANEL */
+    .teacher-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+
+    /* FOOTER */
+    .small{font-size:12px;color:#475569}
+
+    /* RESPONSIVE */
+    @media (max-width:980px){.app{grid-template-columns:1fr;padding:16px}.grid{grid-template-columns:1fr}.sidebar{display:none}}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">PM</div>
+        <div>
+          <h1>PathMentor</h1>
+          <p>Your personalized learning path. Guided. Tracked. Inspired.</p>
+        </div>
+      </div>
+
+      <div class="nav">
+        <a class="active">🏠 Dashboard</a>
+        <a>📚 Learning Path</a>
+        <a>🧠 AI Suggestions</a>
+        <a>💬 Messages</a>
+        <a>👥 Batches</a>
+        <a>📊 Analytics</a>
+        <a>📝 Doubts</a>
+        <a>📁 Materials</a>
+        <a>🏫 Teacher Panel</a>
+        <a>📄 Reports</a>
+      </div>
+
+      <div class="roles">
+        <div class="role">Student</div>
+        <div class="role">Teacher</div>
+        <div class="role">Admin</div>
+      </div>
+
+      <div style="margin-top:18px;font-size:13px">Batch code</div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <input placeholder="Enter code" style="flex:1;padding:8px;border-radius:8px;border:none" />
+        <button class="btn">Join</button>
+      </div>
+
+      <div style="margin-top:18px;font-size:13px;opacity:0.95">Quick actions</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <button class="btn">+ Start session</button>
+        <button style="padding:10px;border-radius:10px;background:white;color:#0ea5a4;font-weight:800">Upload material</button>
+      </div>
+
+    </aside>
+
+    <main class="main">
+      <div class="topbar card">
+        <div style="display:flex;align-items:center;gap:12px">
+          <h2 style="margin-right:8px">Welcome back, Sujith</h2>
+          <div class="small">Progress tailored for Class 12 • Science stream</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="search"><input placeholder="Search topics, batches, teachers..." /></div>
+          <div class="profile-mini">
+            <div class="avatar">SY</div>
+            <div style="text-align:right"><div style="font-weight:800">Sujith Sai</div><div class="small">Student • Class 12</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID: profile, suggestions, chat -->
+      <section class="grid">
+        <div class="card">
+          <div class="profile">
+            <div class="progress-ring">64%<div style="font-size:11px;font-weight:600;margin-top:6px">Course Complete</div></div>
+            <div class="path-info">
+              <h2>Learning Roadmap — Physics (Thermodynamics)</h2>
+              <div class="progress-bar" style="margin-top:8px"><i></i></div>
+              <div class="streaks">
+                <div class="streak">🔥 5-day streak</div>
+                <div class="streak">⭐ 84% accuracy</div>
+                <div class="streak">⏱ Avg session 42m</div>
+              </div>
+              <div style="margin-top:12px;font-size:13px;color:#475569">Next micro-goal: Finish "Laws of Thermodynamics" • Est: 46 min</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card suggestions">
+          <h3>AI — What to learn today?</h3>
+          <div class="goal">
+            <div>
+              <div style="font-weight:800">Complete: Laws of Thermodynamics — Quick Quiz</div>
+              <div class="small">Priority: High • Est: 35m</div>
+            </div>
+            <div style="text-align:right"><div style="font-weight:900;color:#0ea5a4">Start</div></div>
+          </div>
+
+          <div class="goal">
+            <div>
+              <div style="font-weight:800">Revise: Heat Transfer Summary Notes</div>
+              <div class="small">Priority: Medium • Est: 15m</div>
+            </div>
+            <div style="text-align:right"><div style="font-weight:900;color:#7c3aed">Open</div></div>
+          </div>
+
+          <div class="tags">
+            <div class="tag">Micro-goals</div>
+            <div class="tag">Recommended Video</div>
+            <div class="tag">Practice Quiz</div>
+            <div class="tag">Review Missed</div>
+          </div>
+        </div>
+
+        <div class="card chat">
+          <h3>AI Messages & Guidance</h3>
+          <div class="messages">
+            <div class="msg ai">💬 Hi Sujith — You haven't studied today. A 20-minute revision will improve your streak.</div>
+            <div class="msg user">✅ I can study now</div>
+            <div class="msg ai">🎉 Nice! Focus on "Laws of Thermodynamics" — then try the quick quiz.</div>
+          </div>
+          <div class="input-area">
+            <input placeholder="Ask AI for guidance or type a quick message..." />
+            <button class="btn">Send</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- GRID 2: Leaderboard, Calendar, Materials -->
+      <section class="grid">
+        <div class="card leaderboard">
+          <h3>Batch Leaderboard</h3>
+          <ol>
+            <li><div style="display:flex;gap:10px;align-items:center"><div class="avatar-sm" style="background:linear-gradient(135deg,#60a5fa,#7c3aed)">AR</div><div><div style="font-weight:800">Anita R.</div><div class="small">Progress 92%</div></div></div><div>🏆</div></li>
+            <li><div style="display:flex;gap:10px;align-items:center"><div class="avatar-sm" style="background:linear-gradient(135deg,#f97316,#fb7185)">MV</div><div><div style="font-weight:800">M. Varun</div><div class="small">Progress 88%</div></div></div><div>⭐</div></li>
+            <li><div style="display:flex;gap:10px;align-items:center"><div class="avatar-sm" style="background:linear-gradient(135deg,#34d399,#10b981)">SY</div><div><div style="font-weight:800">Sujith S.</div><div class="small">Progress 64%</div></div></div><div>🔥</div></li>
+          </ol>
+          <div style="margin-top:12px" class="small">Leaderboard is batch-wise and updates daily • Peer upvotes available</div>
+        </div>
+
+        <div class="card">
+          <h3>Topic Tracker — This Week</h3>
+          <div class="calendar" style="margin-top:12px">
+            <div class="day completed">Mon</div>
+            <div class="day completed">Tue</div>
+            <div class="day completed">Wed</div>
+            <div class="day">Thu</div>
+            <div class="day">Fri</div>
+            <div class="day">Sat</div>
+            <div class="day">Sun</div>
+          </div>
+          <div style="margin-top:12px" class="small">Calendar shows completed topics and quick links to topic maps</div>
+        </div>
+
+        <div class="card materials">
+          <h3>Dynamic Materials</h3>
+          <div class="materials">
+            <div class="material"><div class="mat-thumb">YT</div><div><div style="font-weight:800">Khan/YouTube: Thermodynamics — 20m</div><div class="small">Suggested</div></div></div>
+            <div class="material"><div class="mat-thumb">PDF</div><div><div style="font-weight:800">Teacher notes: Heat Transfer (4p)</div><div class="small">Uploaded</div></div></div>
+            <div class="material"><div class="mat-thumb">Quiz</div><div><div style="font-weight:800">Quick Quiz: Laws — 10 Qs</div><div class="small">Practice</div></div></div>
+            <div class="material"><div class="mat-thumb">DOC</div><div><div style="font-weight:800">Summary: Key formulas</div><div class="small">Auto-curated</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRID 3: Doubts, Teacher, Reports -->
+      <section class="grid">
+        <div class="card">
+          <h3>Doubt Clearance</h3>
+          <div class="doubt-form">
+            <textarea placeholder="Type your doubt (text or pasted image OCR) -- e.g. "Why does entropy increase?""></textarea>
+            <div class="doubt-meta"><div class="chip">Tag: Thermodynamics</div><div class="chip">Attach image</div><div style="margin-left:auto" class="btn">Ask</div></div>
+            <div style="margin-top:10px" class="small">Peer answers appear below and teacher approval flags verified answers.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Teacher Dashboard (Preview)</h3>
+          <div class="teacher-grid" style="margin-top:12px">
+            <div style="padding:12px;border-radius:10px;background:#fff">Batch Analytics<br><div class="small">Avg progress • top students</div></div>
+            <div style="padding:12px;border-radius:10px;background:#fff">Schedule Tests<br><div class="small">Create & notify students</div></div>
+            <div style="padding:12px;border-radius:10px;background:#fff">Upload Material<br><div class="small">Videos, PDFs, Quizzes</div></div>
+            <div style="padding:12px;border-radius:10px;background:#fff">Praise & Alerts<br><div class="small">Send kudos or reminders</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Reports & Smart Resume</h3>
+          <div class="report" style="margin-top:12px">
+            <div>
+              <div style="font-weight:800">Weekly Summary: 42% time-on-target</div>
+              <div class="small">Suggested career paths: Engineering • Data Science</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="download">Download Report (PDF)</button>
+              <button style="padding:10px;border-radius:10px;background:#0ea5a4;color:white;font-weight:800">Generate Resume</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
